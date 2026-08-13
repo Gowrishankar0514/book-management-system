@@ -1,0 +1,255 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f4f6f9;
+}
+
+.container {
+  width: 95%;
+  margin: auto;
+  margin-top: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #1f2937;
+  margin-bottom: 15px;
+}
+
+hr {
+  margin: 15px 0;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.search-section {
+  flex: 1;
+}
+
+.search-section input {
+  width: 250px;
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
+}
+
+.search-section button {
+  padding: 8px 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.search-section button:hover {
+  background: #1d4ed8;
+}
+
+.add-section button {
+  padding: 10px 20px;
+  background: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.add-section button:hover {
+  background: #15803d;
+}
+
+.status-section {
+  font-size: 18px;
+  color: #2563eb;
+}
+
+.main-content {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.book-list {
+  width: 66%;
+  padding-right: 8px;
+}
+
+.book-details {
+  width: 32%;
+  background: rgb(244, 246, 247);
+  border-radius: 10px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+  min-height: auto;
+  max-height: none;
+  overflow-y: auto;
+  position: sticky;
+  top: 20px;
+}
+
+.book-card {
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.15s;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.book-card:hover {
+  background: #eef4ff;
+  transform: translateX(1px);
+}
+
+.book-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  max-width: calc(100% - 80px);
+}
+
+.edit-btn,
+.delete-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 5px;
+  background: #f59e0b;
+  color: white;
+  cursor: pointer;
+}
+
+.delete-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 5px;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  background: #d97706;
+}
+
+.delete-btn:hover {
+  background: #b91c1c;
+}
+
+.book-details h2 {
+  text-align: center;
+  color: #2563eb;
+}
+
+.book-details p {
+  margin-top: 15px;
+  font-size: 18px;
+  line-height: 35px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-content {
+  width: 500px;
+  max-height: calc(100vh - 40px);
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  overflow-y: auto;
+}
+
+.modal-content h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.modal-content label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.modal-content input,
+.modal-content select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
+
+.modal-content button {
+  padding: 10px 20px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.modal-content button:first-of-type {
+  background: #2563eb;
+  color: white;
+}
+
+.modal-content button:last-of-type {
+  background: #dc2626;
+  color: white;
+}
+
+.details-table {
+  width: 100%;
+}
+
+.details-table td {
+  padding: 10px;
+  font-size: 18px;
+}
+
+.available {
+  color: green;
+  font-weight: bold;
+}
+
+.sold {
+  color: red;
+  font-weight: bold;
+}

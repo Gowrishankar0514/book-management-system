@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Management System</title>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>📚 Book Management System</h1>
+
+      <hr />
+
+      <!-- Top Menu -->
+      <div class="top-bar">
+        <div class="search-section">
+          <label><b>Search Author :</b></label>
+
+          <input
+            type="text"
+            id="searchAuthor"
+            placeholder="Enter Author or Title Name"
+          />
+
+          <button onclick="searchBook()">Search</button>
+          <button onclick="showAllBooks()">Show All</button>
+        </div>
+
+        <div class="add-section">
+          <button onclick="openAddForm()">
+            <i class="fa-solid fa-plus"></i>
+            Add Book
+          </button>
+        </div>
+
+        <div class="status-section">
+          <div class="count-item">
+            <strong>Total Available Copies: </strong>
+            <span id="availableCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <hr />
+
+      <!-- Main Content -->
+
+      <div class="main-content">
+        <!-- Left Side -->
+
+        <div id="bookList" class="book-list"></div>
+
+        <!-- Right Side Popup -->
+
+        <div id="bookDetails" class="book-details">
+          <h2>Book Details</h2>
+
+          <hr />
+
+          <p>Hover over any book title.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== -->
+
+    <!-- Add / Edit Form -->
+
+    <div id="bookForm" class="modal" style="display: none">
+      <div class="modal-content">
+        <h2 id="formTitle">Add Book</h2>
+
+        <input type="hidden" id="bookIndex" />
+
+        <label>ID</label>
+
+        <input type="number" id="bookId" />
+
+        <label>Title</label>
+
+        <input type="text" id="bookTitle" />
+
+        <label>Author</label>
+
+        <input type="text" id="bookAuthor" />
+
+        <label>Year</label>
+
+        <input type="number" id="bookYear" />
+
+        <label>Journal</label>
+
+        <input type="text" id="bookJournal" />
+
+        <label>Total Copies</label>
+
+        <input
+          type="number"
+          id="bookQuantity"
+          min="0"
+          oninput="updateAvailableField()"
+        />
+
+        <label>Sold Copies</label>
+
+        <input
+          type="number"
+          id="bookSold"
+          min="0"
+          oninput="updateAvailableField()"
+        />
+
+        <label>Available Copies</label>
+
+        <input type="number" id="bookAvailable" readonly />
+
+        <label>Status</label>
+
+        <select id="bookStatus">
+          <option>Available</option>
+
+          <option>Sold Out</option>
+        </select>
+
+        <br /><br />
+
+        <button onclick="saveBook()">Save</button>
+
+        <button onclick="closeForm()">Cancel</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
