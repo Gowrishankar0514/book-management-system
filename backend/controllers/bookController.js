@@ -1,8 +1,27 @@
 const books = require("../data/books");
 
+const bookOwners = require("../data/bookOwners");
+
 // GET ALL BOOKS
 const getBooks = (req, res) => {
-  res.json(books);
+  if (req.user.role === "admin") {
+    return res.json(books);
+  }
+  // Get logged-in user's ID
+  const userId = req.user.id;
+
+  // Find the book ownership information
+  const owner = bookOwners.find((owner) => owner.userId === userId);
+
+  // If user has no books
+  if (!owner) {
+    return res.json([]);
+  }
+
+  // Get only the books belonging to this user
+  const userBooks = books.filter((book) => owner.bookIds.includes(book.id));
+
+  res.json(userBooks);
 };
 
 // GET BOOK BY ID
@@ -18,6 +37,29 @@ const getBookById = (req, res) => {
   const book = books.find((book) => book.id === id);
 
   if (!book) {
+    return res.status(404).json({
+      message: "Book not found",
+    });
+  }
+
+  // Admin can access any book
+  if (req.user.role === "admin") {
+    return res.json(book);
+    // Find the logged-in user's books
+    const owner = bookOwners.find((owner) => owner.userId === req.user.id);
+  }
+
+  const owner = bookOwners.find((owner) => owner.userId === req.user.id);
+
+  // User has no books
+  if (!owner) {
+    return res.status(404).json({
+      message: "Book not found",
+    });
+  }
+
+  // Check whether this book belongs to the logged-in user \\false means it does not enter to the if block
+  if (!owner.bookIds.includes(book.id)) {
     return res.status(404).json({
       message: "Book not found",
     });

@@ -11,16 +11,20 @@ const {
   deleteBook,
 } = require("../controllers/bookController");
 
-router.get("/", getBooks);
+const verifyToken = require("../middleware/authMiddleware");
 
-router.get("/:id", getBookById);
+const adminOnly = require("../middleware/adminMiddleware");
 
-router.post("/", createBook);
+router.get("/", verifyToken, getBooks);
 
-router.put("/:id", updateBook);
+router.get("/:id", verifyToken, getBookById);
 
-router.patch("/:id", patchBook);
+router.post("/", verifyToken, adminOnly, createBook);
 
-router.delete("/:id", deleteBook);
+router.put("/:id", verifyToken, adminOnly, updateBook);
+
+router.patch("/:id", verifyToken, adminOnly, patchBook);
+
+router.delete("/:id", verifyToken, adminOnly, deleteBook);
 
 module.exports = router;
