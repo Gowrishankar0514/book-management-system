@@ -1,4 +1,4 @@
-const books = [
+let books = [
   {
     id: 1,
     title: "The Alchemist",
@@ -103,32 +103,113 @@ const books = [
 
 const bookList = document.getElementById("bookList");
 const bookDetails = document.getElementById("bookDetails");
+function getUserFromToken() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return null;
+  }
+
+  const payload = token.split(".")[1];
+
+  const user = JSON.parse(atob(payload));
+
+  return user;
+}
+const user = getUserFromToken();
+
+console.log(user);
+
+const addBookBtn = document.getElementById("addBookBtn");
+
+if (user && user.role !== "admin") {
+  addBookBtn.style.display = "none";
+}
+async function apiRequest(url, options = {}) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const response = await fetch(url, {
+    ...options,
+
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401) {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+    return;
+  }
+
+  return response;
+}
+
+function logout() {
+  localStorage.removeItem("token");
+
+  window.location.href = "login.html";
+}
+
+async function loadBooks() {
+  try {
+    const response = await apiRequest("http://localhost:3000/api/books", {
+      method: "GET",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+        return;
+      }
+
+      alert(data.message);
+      return;
+    }
+
+    books = data;
+
+    displayBooks();
+  } catch (error) {
+    console.error("Error loading books:", error);
+  }
+}
+
 function displayBooks() {
   let output = "";
+  const isAdmin = user && user.role === "admin";
 
   for (let i = 0; i < books.length; i++) {
     output += `
       <div class="book-card"
-           onclick="showBookDetails(${i})">
+           onclick="showBookDetails(${books[i].id})">
 
         <div class="book-title">
           📘 ${books[i].title}
         </div>
 
-        <div class="action-buttons">
+       <div class="action-buttons" style="${isAdmin ? "" : "visibility: hidden;"}">
 
-          <button class="edit-btn"
-                  onclick="editBook(${i})">
-            <i class="fa-solid fa-pen"></i>
-          </button>
+  <button class="edit-btn"
+          onclick="event.stopPropagation(); editBook(${i})">
+    <i class="fa-solid fa-pen"></i>
+  </button>
 
-          <button class="delete-btn"
-                  onclick="deleteBook(${i})">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+  <button class="delete-btn"
+          onclick="event.stopPropagation(); deleteBook(${i})">
+    <i class="fa-solid fa-trash"></i>
+  </button>
 
-        </div>
-
+</div>
       </div>
     `;
   }
@@ -138,71 +219,97 @@ function displayBooks() {
   updateAvailableCount();
 }
 
-function showBookDetails(index) {
-  const book = books[index];
-  const availableCopies = Math.max(book.quantity - book.sold, 0);
+async function showBookDetails(id) {
+  const token = localStorage.getItem("token");
 
-  document.getElementById("bookDetails").innerHTML = `
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    const response = await fetch(`http://localhost:3000/api/books/${id}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
+      return;
+    }
+
+    const book = data;
+
+    const availableCopies = Math.max(book.quantity - book.sold, 0);
+
+    document.getElementById("bookDetails").innerHTML = `
       <h2>Book Details</h2>
 
       <hr>
 
       <table class="details-table">
 
-          <tr>
-              <td><b>ID</b></td>
-              <td>${book.id}</td>
-          </tr>
+        <tr>
+          <td><b>ID</b></td>
+          <td>${book.id}</td>
+        </tr>
 
-          <tr>
-              <td><b>Title</b></td>
-              <td>${book.title}</td>
-          </tr>
+        <tr>
+          <td><b>Title</b></td>
+          <td>${book.title}</td>
+        </tr>
 
-          <tr>
-              <td><b>Author</b></td>
-              <td>${book.author}</td>
-          </tr>
+        <tr>
+          <td><b>Author</b></td>
+          <td>${book.author}</td>
+        </tr>
 
-          <tr>
-              <td><b>Year</b></td>
-              <td>${book.year}</td>
-          </tr>
+        <tr>
+          <td><b>Year</b></td>
+          <td>${book.year}</td>
+        </tr>
 
-          <tr>
-              <td><b>Journal</b></td>
-              <td>${book.journal}</td>
-          </tr>
+        <tr>
+          <td><b>Journal</b></td>
+          <td>${book.journal}</td>
+        </tr>
 
-          <tr>
-              <td><b>Total Copies</b></td>
-              <td>${book.quantity}</td>
-          </tr>
+        <tr>
+          <td><b>Total Copies</b></td>
+          <td>${book.quantity}</td>
+        </tr>
 
-          <tr>
-              <td><b>Sold Copies</b></td>
-              <td>${book.sold}</td>
-          </tr>
+        <tr>
+          <td><b>Sold Copies</b></td>
+          <td>${book.sold}</td>
+        </tr>
 
-          <tr>
-              <td><b>Available Copies</b></td>
-              <td>${availableCopies}</td>
-          </tr>
+        <tr>
+          <td><b>Available Copies</b></td>
+          <td>${availableCopies}</td>
+        </tr>
 
-          <tr>
-              <td><b>Status</b></td>
+        <tr>
+          <td><b>Status</b></td>
 
-              <td class="${book.status === "Available" ? "available" : "sold"}">
+          <td class="${book.status === "Available" ? "available" : "sold"}">
 
-                  ${book.status}
+            ${book.status}
 
-              </td>
-          </tr>
+          </td>
+        </tr>
 
       </table>
-  `;
+    `;
+  } catch (error) {
+    console.error("Error fetching book:", error);
+  }
 }
-displayBooks();
+loadBooks();
 
 function updateAvailableCount(displayedBooks = books) {
   const availableCopies = displayedBooks.reduce(
@@ -222,7 +329,10 @@ function searchBook() {
   let output = "";
 
   let found = false;
+
   const filteredBooks = [];
+
+  const isAdmin = user && user.role === "admin";
 
   for (let i = 0; i < books.length; i++) {
     if (
@@ -230,23 +340,25 @@ function searchBook() {
       books[i].author.toLowerCase().includes(searchAuthor)
     ) {
       filteredBooks.push(books[i]);
+
       output += `
         <div class="book-card"
-             onclick="showBookDetails(${i})">
+             onclick="showBookDetails(${books[i].id})">
 
           <div class="book-title">
             📘 ${books[i].title}
           </div>
 
-          <div class="action-buttons">
+          <div class="action-buttons"
+               style="${isAdmin ? "" : "visibility: hidden;"}">
 
             <button class="edit-btn"
-                    onclick="editBook(${i})">
+                    onclick="event.stopPropagation(); editBook(${i})">
               <i class="fa-solid fa-pen"></i>
             </button>
 
             <button class="delete-btn"
-                    onclick="deleteBook(${i})">
+                    onclick="event.stopPropagation(); deleteBook(${i})">
               <i class="fa-solid fa-trash"></i>
             </button>
 
@@ -264,6 +376,7 @@ function searchBook() {
   }
 
   document.getElementById("bookList").innerHTML = output;
+
   updateAvailableCount(filteredBooks);
 }
 
@@ -306,7 +419,7 @@ function closeForm() {
   document.getElementById("bookForm").style.display = "none";
 }
 
-function saveBook() {
+async function saveBook() {
   const id = Number(document.getElementById("bookId").value);
 
   const title = document.getElementById("bookTitle").value.trim();
@@ -332,7 +445,6 @@ function saveBook() {
     alert("Please fill all fields and use valid quantities.");
     return;
   }
-
   if (sold > quantity) {
     alert("Sold copies cannot exceed total copies.");
     return;
@@ -340,40 +452,86 @@ function saveBook() {
 
   const bookStatus = quantity - sold > 0 ? "Available" : "Sold Out";
 
+  const newBook = {
+    id,
+    title,
+    author,
+    year,
+    journal,
+    quantity,
+    sold,
+    status: bookStatus,
+  };
+
   if (editIndex === -1) {
-    const duplicate = books.some((book) => book.id === id);
+    const response = await apiRequest("http://localhost:3000/api/books", {
+      method: "POST",
 
-    if (duplicate) {
-      alert("Book ID already exists.");
+      headers: {
+        "Content-Type": "application/json",
+      },
 
+      body: JSON.stringify(newBook),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
       return;
     }
 
-    const bookStatus = quantity - sold > 0 ? "Available" : "Sold Out";
+    alert("Book created successfully");
 
-    books.push({
-      id,
-      title,
-      author,
-      year,
-      journal,
-      quantity,
-      sold,
-      status: bookStatus,
-    });
+    closeForm();
+
+    await loadBooks();
+
+    return;
   } else {
-    books[editIndex] = {
-      id,
-      title,
-      author,
-      year,
-      journal,
-      quantity,
-      sold,
-      status: bookStatus,
-    };
-  }
+    const bookId = books[editIndex].id;
 
+    const response = await apiRequest(
+      `http://localhost:3000/api/books/${bookId}`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          id,
+          title,
+          author,
+          year,
+          journal,
+          quantity,
+          sold,
+          status: bookStatus,
+        }),
+      },
+    );
+
+    if (!response) {
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
+      return;
+    }
+
+    alert("Book updated successfully");
+
+    closeForm();
+
+    await loadBooks();
+
+    return;
+  }
   closeForm();
 
   displayBooks();
@@ -406,18 +564,40 @@ function editBook(index) {
 
   document.getElementById("bookForm").style.display = "flex";
 }
-function deleteBook(index) {
-  const confirmDelete = confirm("Are you sure you want to delete this book?");
+async function deleteBook(index) {
+  const book = books[index];
 
-  if (!confirmDelete) {
+  if (!confirm(`Are you sure you want to delete "${book.title}"?`)) {
     return;
   }
 
-  books.splice(index, 1);
+  const token = localStorage.getItem("token");
 
-  displayBooks();
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
 
-  resetBookDetails();
+  try {
+    const response = await apiRequest(
+      `http://localhost:3000/api/books/${book.id}`,
+      {
+        method: "DELETE",
+      },
+    );
+
+    if (!response) {
+      return;
+    }
+
+    alert("Book deleted successfully");
+
+    await loadBooks();
+
+    return;
+  } catch (error) {
+    console.error("Error deleting book:", error);
+  }
 }
 
 function resetBookDetails() {

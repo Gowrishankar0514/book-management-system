@@ -253,3 +253,78 @@ hr {
   color: red;
   font-weight: bold;
 }
+.login-container {
+  width: 400px;
+  margin: 100px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+}
+
+.login-container h1 {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+
+.login-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.login-container label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.login-container input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
+
+.login-container button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.login-container button:hover {
+  background: #1d4ed8;
+}
+
+#loginMessage {
+  text-align: center;
+  margin-top: 15px;
+}
+#logoutBtn {
+  position: absolute;
+  top: 25px;
+  right: 40px;
+
+  background-color: #dc2626;
+  color: white;
+
+  border: none;
+  border-radius: 6px;
+
+  padding: 10px 22px;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+#logoutBtn:hover {
+  background-color: #b91c1c;
+}

@@ -15,6 +15,7 @@
   </head>
 
   <body>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
     <div class="container">
       <h1>📚 Book Management System</h1>
 
@@ -36,9 +37,8 @@
         </div>
 
         <div class="add-section">
-          <button onclick="openAddForm()">
-            <i class="fa-solid fa-plus"></i>
-            Add Book
+          <button id="addBookBtn" class="add-book-btn" onclick="openAddForm()">
+            + Add Book
           </button>
         </div>
 
